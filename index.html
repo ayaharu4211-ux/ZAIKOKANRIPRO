@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在庫管理システム プロ - 無制限・複数拠点対応</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- サイドバー -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-warehouse"></i>
+                <span>在庫管理Pro</span>
+            </div>
+            <div class="plan-badge">
+                <i class="fas fa-crown"></i> プロプラン
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <i class="fas fa-chart-line"></i>
+                <span>ダッシュボード</span>
+            </a>
+            <a href="#" class="nav-item" data-page="products">
+                <i class="fas fa-box"></i>
+                <span>商品管理</span>
+            </a>
+            <a href="#" class="nav-item" data-page="warehouses">
+                <i class="fas fa-warehouse"></i>
+                <span>拠点管理</span>
+            </a>
+            <a href="#" class="nav-item" data-page="inventory">
+                <i class="fas fa-boxes"></i>
+                <span>在庫管理</span>
+            </a>
+            <a href="#" class="nav-item" data-page="transactions">
+                <i class="fas fa-history"></i>
+                <span>取引履歴</span>
+            </a>
+            <a href="#" class="nav-item" data-page="analytics">
+                <i class="fas fa-chart-bar"></i>
+                <span>分析・集計</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+        <!-- ヘッダー -->
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 id="pageTitle">ダッシュボード</h1>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-outline" id="exportBtn">
+                    <i class="fas fa-download"></i> エクスポート
+                </button>
+                <button class="btn btn-primary" id="importBtn">
+                    <i class="fas fa-upload"></i> インポート
+                </button>
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span>管理者</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ダッシュボードページ -->
+        <div id="dashboardPage" class="page active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="stat-info">
+                        <p class="stat-label">総商品数</p>
+                        <h2 class="stat-value" id="totalProducts">0</h2>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-warehouse"></i>
+                    </div>
+                    <div class="stat-info">
+                        <p class="stat-label">稼働拠点数</p>
+                        <h2 class="stat-value" id="totalWarehouses">0</h2>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                    <div class="stat-info">
+                        <p class="stat-label">総在庫数</p>
+                        <h2 class="stat-value" id="totalStock">0</h2>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">
+                        <i class="fas fa-yen-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <p class="stat-label">総在庫金額</p>
+                        <h2 class="stat-value" id="totalValue">¥0</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-exclamation-triangle"></i> 在庫アラート</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="alertsList" class="alerts-list"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clock"></i> 最近の取引</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="recentTransactions" class="transactions-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 商品管理ページ -->
+        <div id="productsPage" class="page">
+            <div class="page-header">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="productSearch" placeholder="商品名、SKUで検索...">
+                </div>
+                <div class="page-actions">
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="">全カテゴリー</option>
+                    </select>
+                    <button class="btn btn-primary" id="addProductBtn">
+                        <i class="fas fa-plus"></i> 商品追加
+                    </button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="table-container">
+                    <table id="productsTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>商品名</th>
+                                <th>カテゴリー</th>
+                                <th>単価</th>
+                                <th>総在庫数</th>
+                                <th>最小在庫</th>
+                                <th>仕入れ先</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 拠点管理ページ -->
+        <div id="warehousesPage" class="page">
+            <div class="page-header">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="warehouseSearch" placeholder="拠点名、所在地で検索...">
+                </div>
+                <div class="page-actions">
+                    <button class="btn btn-primary" id="addWarehouseBtn">
+                        <i class="fas fa-plus"></i> 拠点追加
+                    </button>
+                </div>
+            </div>
+            <div class="warehouses-grid" id="warehousesGrid"></div>
+        </div>
+
+        <!-- 在庫管理ページ -->
+        <div id="inventoryPage" class="page">
+            <div class="page-header">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="inventorySearch" placeholder="商品名で検索...">
+                </div>
+                <div class="page-actions">
+                    <select id="warehouseFilterInventory" class="filter-select">
+                        <option value="">全拠点</option>
+                    </select>
+                    <button class="btn btn-primary" id="stockChangeBtn">
+                        <i class="fas fa-exchange-alt"></i> 在庫変更
+                    </button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="table-container">
+                    <table id="inventoryTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>商品名</th>
+                                <th>SKU</th>
+                                <th>拠点</th>
+                                <th>在庫数</th>
+                                <th>単価</th>
+                                <th>在庫金額</th>
+                                <th>ステータス</th>
+                                <th>最終更新</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 取引履歴ページ -->
+        <div id="transactionsPage" class="page">
+            <div class="page-header">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="transactionSearch" placeholder="商品名、拠点名で検索...">
+                </div>
+                <div class="page-actions">
+                    <select id="transactionTypeFilter" class="filter-select">
+                        <option value="">全取引タイプ</option>
+                        <option value="入庫">入庫</option>
+                        <option value="出庫">出庫</option>
+                        <option value="調整">調整</option>
+                        <option value="移動">移動</option>
+                    </select>
+                    <select id="warehouseFilterTransaction" class="filter-select">
+                        <option value="">全拠点</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card">
+                <div class="table-container">
+                    <table id="transactionsTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>日時</th>
+                                <th>取引タイプ</th>
+                                <th>商品名</th>
+                                <th>拠点</th>
+                                <th>数量</th>
+                                <th>変更前</th>
+                                <th>変更後</th>
+                                <th>操作者</th>
+                                <th>備考</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分析・集計ページ -->
+        <div id="analyticsPage" class="page">
+            <div class="page-header">
+                <h2><i class="fas fa-chart-bar"></i> データ分析・集計</h2>
+                <div class="page-actions">
+                    <select id="analysisMonth" class="filter-select">
+                        <option value="">全期間</option>
+                    </select>
+                    <select id="analysisWarehouse" class="filter-select">
+                        <option value="">全拠点</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> 月別取引推移</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="monthlyChart" style="height: 300px;"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-pie-chart"></i> 商品カテゴリー別在庫</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="categoryChart" style="height: 300px;"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-trophy"></i> 取引量トップ10商品</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="topProductsChart" style="height: 400px;"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-map-marker-alt"></i> 拠点別在庫分布</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="warehouseChart" style="height: 400px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 商品追加/編集モーダル -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="productModalTitle">商品追加</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <input type="hidden" id="productId">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="productSku">商品コード (SKU) *</label>
+                            <input type="text" id="productSku" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productName">商品名 *</label>
+                            <input type="text" id="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productCategory">カテゴリー *</label>
+                            <input type="text" id="productCategory" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productPrice">単価 (円) *</label>
+                            <input type="number" id="productPrice" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productMinStock">最小在庫レベル *</label>
+                            <input type="number" id="productMinStock" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productSupplier">仕入れ先</label>
+                            <input type="text" id="productSupplier">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescription">説明</label>
+                        <textarea id="productDescription" rows="3"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline modal-close">キャンセル</button>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 拠点追加/編集モーダル -->
+    <div id="warehouseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="warehouseModalTitle">拠点追加</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="warehouseForm">
+                    <input type="hidden" id="warehouseId">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="warehouseName">拠点名 *</label>
+                            <input type="text" id="warehouseName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="warehouseLocation">所在地 *</label>
+                            <input type="text" id="warehouseLocation" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="warehouseManager">管理者名 *</label>
+                            <input type="text" id="warehouseManager" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="warehousePhone">連絡先電話番号</label>
+                            <input type="tel" id="warehousePhone">
+                        </div>
+                        <div class="form-group">
+                            <label for="warehouseCapacity">収容能力 *</label>
+                            <input type="number" id="warehouseCapacity" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="warehouseStatus">ステータス *</label>
+                            <select id="warehouseStatus" required>
+                                <option value="稼働中">稼働中</option>
+                                <option value="メンテナンス">メンテナンス</option>
+                                <option value="閉鎖">閉鎖</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline modal-close">キャンセル</button>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 在庫変更モーダル -->
+    <div id="stockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>在庫変更</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="stockForm">
+                    <input type="hidden" id="stockInventoryId">
+                    <div class="form-group">
+                        <label for="stockProduct">商品 *</label>
+                        <select id="stockProduct" required>
+                            <option value="">選択してください</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="stockWarehouse">拠点 *</label>
+                        <select id="stockWarehouse" required>
+                            <option value="">選択してください</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>現在の在庫数</label>
+                        <div class="current-stock" id="currentStock">-</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="stockType">取引タイプ *</label>
+                        <select id="stockType" required>
+                            <option value="入庫">入庫（在庫追加）</option>
+                            <option value="出庫">出庫（在庫減少）</option>
+                            <option value="調整">調整（在庫修正）</option>
+                            <option value="移動">移動（拠点間移動）</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="stockQuantity">数量 *</label>
+                        <input type="number" id="stockQuantity" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stockOperator">操作者名 *</label>
+                        <input type="text" id="stockOperator" value="管理者" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stockNote">備考</label>
+                        <textarea id="stockNote" rows="3"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline modal-close">キャンセル</button>
+                        <button type="submit" class="btn btn-primary">実行</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- CSVインポートモーダル -->
+    <div id="importModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>CSVインポート</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="import-info">
+                    <p><i class="fas fa-info-circle"></i> 商品データをCSVファイルからインポートできます。</p>
+                    <p>ファイル形式: SKU, 商品名, カテゴリー, 単価, 最小在庫, 仕入れ先, 説明</p>
+                </div>
+                <form id="importForm">
+                    <div class="form-group">
+                        <label for="csvFile">CSVファイルを選択 *</label>
+                        <input type="file" id="csvFile" accept=".csv" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline modal-close">キャンセル</button>
+                        <button type="submit" class="btn btn-primary">インポート</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
